@@ -1,0 +1,35 @@
+Package: evalmissingfcast
+Type: Package
+Title: Forecast evaluation for panels of forecasters under partial missingness
+Version: 0.1.0
+Authors@R: c(
+    person(
+      given = "Barbora", 
+      family = "Nemcova", 
+      email = "barbora.nemcova@kit.edu",
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0004-7565-4145")
+    )
+  )
+Description: This is an experimental package containing codes and analysis
+  pipeline for an upcoming paper about evaluating performance of forecasters
+  in a panel survey when missing patterns are present. In this context, the
+  panel survey can be understood as an infectious disease forecasting hub, where
+  forecasters submit their forecasts in real time.
+License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
+    license
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+Imports:
+    cli,
+    forecast,
+    mgcv,
+    rlang,
+    stats,
+    tibble,
+    withr
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
