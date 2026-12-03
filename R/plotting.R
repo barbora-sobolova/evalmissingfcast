@@ -59,7 +59,7 @@ plot_rmse <- function(rmse, facet = NULL) {
     ggplot2::geom_point() +
     ggplot2::scale_x_continuous(breaks = unique(rmse$horizon)) +
     ggplot2::expand_limits(y = 0) +
-    ggplot2::labs(x = "Forecast horizon (weeks)", y = "RMSE", color = "Model")
+    ggplot2::labs(x = "Forecast horizon", y = "RMSE", color = "Model")
 
   if (!is.null(facet)) {
     plot <- plot + ggplot2::facet_wrap(ggplot2::vars(.data[[facet]]))
