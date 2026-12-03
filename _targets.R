@@ -114,5 +114,21 @@ list(
   tar_target(
     observed_rmse,
     summarize_rmse(observed_scores, by = c("model", "horizon"))
+  ),
+
+  # RMSE per model and horizon under each evaluation scheme. Add the Bürgi
+  # imputation here once implemented, e.g. `"Imputed (Bürgi)" = imputed_rmse`.
+  tar_target(
+    rmse_comparison,
+    combine_rmse(
+      "Complete submissions" = rmse,
+      "Missing submissions" = observed_rmse
+    )
+  ),
+
+  # RMSE by horizon, one facet per evaluation scheme.
+  tar_target(
+    rmse_plot,
+    plot_rmse(rmse_comparison, facet = "scheme")
   )
 )

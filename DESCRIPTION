@@ -25,6 +25,7 @@ Imports:
     cli,
     dplyr (>= 1.1.0),
     forecast,
+    ggplot2,
     mgcv,
     purrr (>= 1.0.0),
     rlang,
