@@ -125,8 +125,8 @@ make_missingness <- function(spec, tasks) {
   empty <- as.integer(names(missed_per_window)[missed_per_window == n_models])
   if (length(empty) > 0) {
     cli::cli_abort(c(
-      "{.arg spec} leaves {cli::qty(length(empty))}window{?s} {empty} without any
-        submission.",
+      "{.arg spec} leaves {cli::qty(length(empty))}window{?s} {empty} without
+        any submission.",
       i = "Imputation needs at least one submitted forecast per window."
     ))
   }
