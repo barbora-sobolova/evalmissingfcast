@@ -25,6 +25,7 @@ Imports:
     cli,
     forecast,
     mgcv,
+    purrr (>= 1.0.0),
     rlang,
     stats,
     tibble,

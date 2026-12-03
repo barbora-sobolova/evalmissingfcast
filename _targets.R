@@ -10,7 +10,7 @@ tar_option_set(
   packages = c(
     "dplyr",
     "ggplot2",
-    "purrr", # will be used later
+    "purrr",
     "qs2",
     "scoringutils", # will be used later
     "tidyr" # will be used later
@@ -43,5 +43,30 @@ list(
   tar_target(
     truth,
     simulate_seir(n_weeks = n_weeks, seed = seed)
+  ),
+
+  # Forecasting tasks: one row per model and window. The window grows:
+  # window 1 trains on weeks 1-10, window 2 on weeks 1-11, and so on.
+  # tar_group() numbers the model groups so that branches can be built per
+  # model (grouping is needed here only for tar_group(), hence group_by()).
+  tar_target(
+    forecast_tasks,
+    make_forecast_tasks(
+      truth,
+      n_train = n_train,
+      n_windows = n_windows,
+      horizon = horizon
+    ) |>
+      dplyr::group_by(model) |>
+      tar_group(),
+    iteration = "group"
+  ),
+
+  # Forecasts 1 to `horizon` weeks ahead, one branch per model covering all
+  # of its windows. Branches are combined row-wise into a single tibble.
+  tar_target(
+    forecasts,
+    run_forecast_tasks(truth, forecast_tasks, horizon = horizon),
+    pattern = map(forecast_tasks)
   )
 )
