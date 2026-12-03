@@ -68,5 +68,19 @@ list(
     forecasts,
     run_forecast_tasks(truth, forecast_tasks, horizon = horizon),
     pattern = map(forecast_tasks)
+  ),
+
+  # Squared error of every forecast against the observed incidence.
+  tar_target(
+    scores,
+    score_forecasts(forecasts, truth)
+  ),
+
+  # Mean squared error per model and horizon. Horizons are kept apart because
+  # errors grow with the horizon, so pooling them would weight long horizons
+  # most heavily.
+  tar_target(
+    rmse,
+    summarize_rmse(scores, by = c("model", "horizon"))
   )
 )
