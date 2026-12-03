@@ -23,7 +23,7 @@ LazyData: true
 Roxygen: list(markdown = TRUE)
 Imports:
     cli,
-    dplyr (>= 1.1.0),
+    dplyr (>= 1.1.1),
     forecast,
     ggplot2,
     mgcv,
