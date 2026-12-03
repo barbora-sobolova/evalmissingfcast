@@ -20,7 +20,8 @@ miss_gaps(model, windows)
 
 \item{last_window}{Last window in which the model submits.}
 
-\item{windows}{Windows the model misses.}
+\item{windows}{Windows the model misses during the course of the study (i.e.
+somewhere in the middle).}
 }
 \value{
 A tibble with one row per model and interval of missed windows, and
