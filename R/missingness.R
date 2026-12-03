@@ -1,0 +1,163 @@
+#' Specify missing submissions
+#'
+#' @description
+#' Helpers to describe which forecasting windows a model fails to submit.
+#' Each returns a small specification table; combine several with
+#' [dplyr::bind_rows()] and expand them with [make_missingness()]. A missed
+#' window means the model submits no forecast for any horizon from that
+#' origin. Models without a specification submit in every window, and a model
+#' listed several times misses the union of its windows.
+#'
+#' * `miss_late_entry()`: the model joins late and misses every window before
+#'   `first_window`.
+#' * `miss_dropout()`: the model drops out and misses every window after
+#'   `last_window`.
+#' * `miss_gaps()`: the model misses the listed `windows`.
+#'
+#' Windows are indexed from 1 (the first forecast origin), independently of
+#' the length of the first training window.
+#'
+#' @param model Names of one or more forecasting models.
+#' @param first_window First window in which the model submits.
+#' @param last_window Last window in which the model submits.
+#' @param windows Windows the model misses during the course of the study (i.e.
+#' somewhere in the middle).
+#'
+#' @return A tibble with one row per model and interval of missed windows, and
+#'   columns `model`, `pattern`, `from` and `to` (first and last missed window;
+#'   `to = Inf` means until the end).
+#'
+#' @examples
+#' dplyr::bind_rows(
+#'   miss_late_entry("arima", first_window = 6),
+#'   miss_dropout("ets", last_window = 15),
+#'   miss_gaps("spline", windows = c(7, 8, 12))
+#' )
+#'
+#' @name missingness_patterns
+NULL
+
+#' @rdname missingness_patterns
+#' @export
+miss_late_entry <- function(model, first_window) {
+  .missingness_spec(model, "late_entry", from = 1, to = first_window - 1)
+}
+
+#' @rdname missingness_patterns
+#' @export
+miss_dropout <- function(model, last_window) {
+  .missingness_spec(model, "dropout", from = last_window + 1, to = Inf)
+}
+
+#' @rdname missingness_patterns
+#' @export
+miss_gaps <- function(model, windows) {
+  .missingness_spec(
+    rep(model, each = length(windows)),
+    "gaps",
+    from = rep(windows, times = length(model)),
+    to = rep(windows, times = length(model))
+  )
+}
+
+#' Expand a missingness specification into missed submissions
+#'
+#' @description
+#' Turns a specification built with the [missingness_patterns] helpers into
+#' the list of missed submissions, i.e. model-window pairs without a forecast.
+#'
+#' Errors if the specification names a model or window that does not exist
+#' in `tasks`, or if it leaves a window in which no model submits: imputing
+#' missing forecasts needs at least one submitted forecast per window.
+#'
+#' @param spec A specification tibble built with the [missingness_patterns]
+#'   helpers.
+#' @param tasks A tibble of tasks with columns `model`, `window` and `origin`,
+#'   as returned by [make_forecast_tasks()].
+#'
+#' @return A tibble with one row per missed submission and columns `model`,
+#'   `window`, `origin` and `pattern`. If patterns overlap, the first one in
+#'   `spec` is kept.
+#'
+#' @examples
+#' truth <- simulate_seir(n_weeks = 33, seed = 1)
+#' tasks <- make_forecast_tasks(truth, models = c("naive", "arima"))
+#' spec <- miss_late_entry("arima", first_window = 4)
+#' make_missingness(spec, tasks)
+#'
+#' @export
+make_missingness <- function(spec, tasks) {
+  n_windows <- max(tasks$window)
+
+  unknown <- setdiff(spec$model, tasks$model)
+  if (length(unknown) > 0) {
+    cli::cli_abort("Unknown model{?s} in {.arg spec}: {.val {unknown}}.")
+  }
+  outside <- spec$from < 1 | (is.finite(spec$to) & spec$to > n_windows)
+  if (any(outside)) {
+    cli::cli_abort(c(
+      "{.arg spec} refers to windows outside 1 to {n_windows}.",
+      x = "Check the specification for {.val {unique(spec$model[outside])}}."
+    ))
+  }
+
+  missed <- purrr::pmap(
+    spec,
+    \(model, pattern, from, to) {
+      window <- seq_len(n_windows)
+      tibble::tibble(
+        model = model,
+        pattern = pattern,
+        window = window[window >= from & window <= to]
+      )
+    }
+  ) |>
+    purrr::list_rbind() |>
+    dplyr::distinct(.data$model, .data$window, .keep_all = TRUE) |>
+    dplyr::inner_join(
+      dplyr::distinct(tasks, .data$model, .data$window, .data$origin),
+      by = c("model", "window")
+    ) |>
+    dplyr::relocate("pattern", .after = "origin")
+
+  n_models <- length(unique(tasks$model))
+  missed_per_window <- table(missed$window)
+  empty <- as.integer(names(missed_per_window)[missed_per_window == n_models])
+  if (length(empty) > 0) {
+    cli::cli_abort(c(
+      "{.arg spec} leaves {cli::qty(length(empty))}window{?s} {empty} without any
+        submission.",
+      i = "Imputation needs at least one submitted forecast per window."
+    ))
+  }
+
+  missed
+}
+
+#' Remove missed submissions from a set of forecasts
+#'
+#' @param forecasts A tibble of forecasts (or scores) with columns `model` and
+#'   `window`, as returned by [run_forecast_tasks()].
+#' @param missingness A tibble of missed submissions, as returned by
+#'   [make_missingness()].
+#'
+#' @return `forecasts` without the rows of missed submissions. All horizons of
+#'   a missed submission are removed together.
+#'
+#' @examples
+#' truth <- simulate_seir(n_weeks = 33, seed = 1)
+#' tasks <- make_forecast_tasks(truth, models = c("naive", "arima"))
+#' forecasts <- run_forecast_tasks(truth, tasks)
+#' missingness <- make_missingness(miss_gaps("naive", windows = 2:3), tasks)
+#' apply_missingness(forecasts, missingness)
+#'
+#' @export
+apply_missingness <- function(forecasts, missingness) {
+  dplyr::anti_join(forecasts, missingness, by = c("model", "window"))
+}
+
+# Internal helpers ------------------------------------------------------------
+
+.missingness_spec <- function(model, pattern, from, to) {
+  tibble::tibble(model = model, pattern = pattern, from = from, to = to)
+}

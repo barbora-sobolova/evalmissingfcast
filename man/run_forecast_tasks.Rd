@@ -10,14 +10,14 @@ run_forecast_tasks(truth, tasks, horizon = 4)
 \item{truth}{A tibble with columns \code{week} and \code{incidence}, as returned by
 \code{\link[=simulate_seir]{simulate_seir()}}. Used to check that it covers every forecast target.}
 
-\item{tasks}{A tibble of tasks with columns \code{model} and \code{origin}, as
-returned by \code{\link[=make_forecast_tasks]{make_forecast_tasks()}}. Other columns are ignored.}
+\item{tasks}{A tibble of tasks with columns \code{model}, \code{window} and \code{origin},
+as returned by \code{\link[=make_forecast_tasks]{make_forecast_tasks()}}. Other columns are ignored.}
 
 \item{horizon}{Maximum forecast horizon, in weeks.}
 }
 \value{
 A tibble with one row per task and horizon, with the columns of
-\code{\link[=forecast_origin]{forecast_origin()}}.
+\code{\link[=forecast_origin]{forecast_origin()}} and the \code{window} index after \code{model}.
 }
 \description{
 Calls \code{\link[=forecast_origin]{forecast_origin()}} for every row of a task table and combines the

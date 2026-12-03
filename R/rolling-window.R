@@ -55,11 +55,11 @@ make_forecast_tasks <- function(
 #' results. Designed for a batch of tasks, e.g. all windows of one model.
 #'
 #' @inheritParams make_forecast_tasks
-#' @param tasks A tibble of tasks with columns `model` and `origin`, as
-#'   returned by [make_forecast_tasks()]. Other columns are ignored.
+#' @param tasks A tibble of tasks with columns `model`, `window` and `origin`,
+#'   as returned by [make_forecast_tasks()]. Other columns are ignored.
 #'
 #' @return A tibble with one row per task and horizon, with the columns of
-#'   [forecast_origin()].
+#'   [forecast_origin()] and the `window` index after `model`.
 #'
 #' @examples
 #' truth <- simulate_seir(n_weeks = 33, seed = 1)
@@ -68,10 +68,12 @@ make_forecast_tasks <- function(
 #'
 #' @export
 run_forecast_tasks <- function(truth, tasks, horizon = 4) {
-  purrr::map2(
-    tasks$model,
-    tasks$origin,
-    \(model, origin) forecast_origin(truth, origin, model, horizon)
+  purrr::pmap(
+    list(tasks$model, tasks$window, tasks$origin),
+    \(model, window, origin) {
+      forecast_origin(truth, origin, model, horizon) |>
+        tibble::add_column(window = window, .after = "model")
+    }
   ) |>
     purrr::list_rbind()
 }

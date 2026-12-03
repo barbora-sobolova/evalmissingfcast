@@ -36,6 +36,16 @@ seed <- 1
 # Long enough for the last window's furthest target (here 33 weeks)
 n_weeks <- n_train + n_windows - 1 + horizon
 
+# Missing submissions: windows are numbered 1 to `n_windows`.
+# Models not listed submit in every window; a missed window drops all
+# horizons of that submission.
+missingness_spec <- dplyr::bind_rows(
+  miss_late_entry("arima", first_window = 6),
+  miss_dropout("spline", last_window = 15),
+  miss_gaps("cosine", windows = c(7, 8, 12)),
+  miss_gaps("sir", windows = c(9, 11)),
+)
+
 # Pipeline --------------------------------------------------------------------
 
 list(
@@ -76,11 +86,33 @@ list(
     score_forecasts(forecasts, truth)
   ),
 
-  # Mean squared error per model and horizon. Horizons are kept apart because
-  # errors grow with the horizon, so pooling them would weight long horizons
-  # most heavily.
+  # Mean squared error per model and horizon.
   tar_target(
     rmse,
     summarize_rmse(scores, by = c("model", "horizon"))
+  ),
+
+  # Missed submissions: one row per model and window without a forecast.
+  tar_target(
+    missingness,
+    make_missingness(missingness_spec, forecast_tasks)
+  ),
+
+  # Forecasts as they would have been submitted, i.e. without the missed
+  # submissions.
+  tar_target(
+    observed_forecasts,
+    apply_missingness(forecasts, missingness)
+  ),
+
+  # Scores averaged over the submitted forecasts only to demonstrate a wrong
+  # approach.
+  tar_target(
+    observed_scores,
+    score_forecasts(observed_forecasts, truth)
+  ),
+  tar_target(
+    observed_rmse,
+    summarize_rmse(observed_scores, by = c("model", "horizon"))
   )
 )
