@@ -62,6 +62,24 @@
   invisible(NULL)
 }
 
+.check_string <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!rlang::is_string(x)) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a single string.",
+        x = "It is {.obj_type_friendly {x}}."
+      ),
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}
+
 # Helpers ---------------------------------------------------------------------
 
 # Evaluate `...` into a list named by the caller's expressions, so that
