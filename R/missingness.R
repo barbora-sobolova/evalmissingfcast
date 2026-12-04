@@ -125,6 +125,7 @@ make_missingness <- function(spec, tasks) {
     ))
   }
 
+  # Create a table listing every missed window for each model
   missed <- purrr::pmap(
     spec,
     \(model, pattern, from, to) {
@@ -145,6 +146,8 @@ make_missingness <- function(spec, tasks) {
         pattern = character(0L)
       )
     ) |>
+    # Remove windows, where the missing pattern spec imply a missed submission
+    # more than once
     dplyr::distinct(.data$model, .data$window, .keep_all = TRUE) |>
     dplyr::inner_join(
       dplyr::distinct(tasks, .data$model, .data$window, .data$origin),
@@ -152,6 +155,7 @@ make_missingness <- function(spec, tasks) {
     ) |>
     dplyr::relocate("pattern", .after = "origin")
 
+  # Throw an error if there is a window where nobody submitted
   n_models <- length(unique(tasks$model))
   missed_per_window <- table(missed$window)
   empty <- as.integer(names(missed_per_window)[missed_per_window == n_models])
