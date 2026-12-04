@@ -136,7 +136,15 @@ make_missingness <- function(spec, tasks) {
       )
     }
   ) |>
-    purrr::list_rbind() |>
+    # Keep the output table structure even when the number of rows is zero
+    purrr::list_rbind(
+      ptype = tibble::tibble(
+        model = character(0L),
+        window = integer(0L),
+        origin = numeric(0L),
+        pattern = character(0L)
+      )
+    ) |>
     dplyr::distinct(.data$model, .data$window, .keep_all = TRUE) |>
     dplyr::inner_join(
       dplyr::distinct(tasks, .data$model, .data$window, .data$origin),
