@@ -40,23 +40,33 @@ NULL
 #' @rdname missingness_patterns
 #' @export
 miss_late_entry <- function(model, first_window) {
-  .missingness_spec(model, "late_entry", from = 1, to = first_window - 1)
+  tibble::tibble(
+    model = model,
+    pattern = "late_entry",
+    from = 1,
+    to = first_window - 1
+  )
 }
 
 #' @rdname missingness_patterns
 #' @export
 miss_dropout <- function(model, last_window) {
-  .missingness_spec(model, "dropout", from = last_window + 1, to = Inf)
+  tibble::tibble(
+    model = model,
+    pattern = "dropout",
+    from = last_window + 1,
+    to = Inf
+  )
 }
 
 #' @rdname missingness_patterns
 #' @export
 miss_gaps <- function(model, windows) {
-  .missingness_spec(
-    rep(model, each = length(windows)),
-    "gaps",
-    from = rep(windows, times = length(model)),
-    to = rep(windows, times = length(model))
+  tibble::tibble(
+    model = rep(model, length(windows)),
+    pattern = "gaps",
+    from = windows,
+    to = windows
   )
 }
 
@@ -154,10 +164,4 @@ make_missingness <- function(spec, tasks) {
 #' @export
 apply_missingness <- function(forecasts, missingness) {
   dplyr::anti_join(forecasts, missingness, by = c("model", "window"))
-}
-
-# Internal helpers ------------------------------------------------------------
-
-.missingness_spec <- function(model, pattern, from, to) {
-  tibble::tibble(model = model, pattern = pattern, from = from, to = to)
 }
