@@ -16,7 +16,7 @@ by \code{\link[=summarize_rmse]{summarize_rmse()}} or \code{\link[=combine_rmse]
 A ggplot object.
 }
 \description{
-Line plot of the RMSE of each model (color) against the forecast horizon.
+Line plot of the RMSE of each model against the forecast horizon.
 Optionally, one facet per value of a column, e.g. the evaluation \code{scheme}
 added by \code{\link[=combine_rmse]{combine_rmse()}}. Facets share the y-axis so that schemes can be
 compared directly.
