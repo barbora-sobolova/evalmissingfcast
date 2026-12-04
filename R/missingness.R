@@ -117,6 +117,13 @@ make_missingness <- function(spec, tasks) {
       x = "Check the specification for {.val {unique(spec$model[outside])}}."
     ))
   }
+  non_integer <- round(spec$from) != spec$from | round(spec$to) != spec$to
+  if (any(outside)) {
+    cli::cli_abort(c(
+      "{.arg spec} refers to non-integer windows.",
+      x = "Check the specification for {.val {unique(spec$model[non_integer])}}." # nolint
+    ))
+  }
 
   missed <- purrr::pmap(
     spec,
