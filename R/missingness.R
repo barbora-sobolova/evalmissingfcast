@@ -2,11 +2,13 @@
 #'
 #' @description
 #' Helpers to describe which forecasting windows a model fails to submit.
-#' Each returns a small specification table; combine several with
-#' [dplyr::bind_rows()] and expand them with [make_missingness()]. A missed
-#' window means the model submits no forecast for any horizon from that
-#' origin. Models without a specification submit in every window, and a model
-#' listed several times misses the union of its windows.
+#' Each returns a small specification table with starting and ending points
+#' of the missingness; combine several with [dplyr::bind_rows()] and expand them
+#' with [make_missingness()]. Expanding means listing every missed window
+#' instead just the endpoints. A missed window means the model submits no
+#' forecast for any horizon from that origin. Models without a specification
+#' submit in every window, and a model listed several times misses the union of
+#' its windows.
 #'
 #' * `miss_late_entry()`: the model joins late and misses every window before
 #'   `first_window`.
@@ -17,8 +19,8 @@
 #' Windows are indexed from 1 (the first forecast origin), independently of
 #' the length of the first training window.
 #'
-#' @param model Name of a single forecasting model. To give several models the
-#'   same pattern, call the helper once per model.
+#' @param model Name of a single forecasting model. To give one model more
+#'   patterns, call the helper multiple times per model.
 #' @param first_window First window in which the model submits.
 #' @param last_window Last window in which the model submits.
 #' @param windows Windows the model misses during the course of the study (i.e.
