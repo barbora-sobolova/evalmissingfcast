@@ -118,7 +118,7 @@ make_missingness <- function(spec, tasks) {
     ))
   }
   non_integer <- round(spec$from) != spec$from | round(spec$to) != spec$to
-  if (any(outside)) {
+  if (any(non_integer)) {
     cli::cli_abort(c(
       "{.arg spec} refers to non-integer windows.",
       x = "Check the specification for {.val {unique(spec$model[non_integer])}}." # nolint
