@@ -142,7 +142,6 @@ make_missingness <- function(spec, tasks) {
       ptype = tibble::tibble(
         model = character(0L),
         window = integer(0L),
-        origin = numeric(0L),
         pattern = character(0L)
       )
     ) |>
