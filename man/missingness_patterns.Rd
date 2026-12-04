@@ -14,7 +14,8 @@ miss_dropout(model, last_window)
 miss_gaps(model, windows)
 }
 \arguments{
-\item{model}{Names of one or more forecasting models.}
+\item{model}{Name of a single forecasting model. To give several models the
+same pattern, call the helper once per model.}
 
 \item{first_window}{First window in which the model submits.}
 

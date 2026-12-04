@@ -17,7 +17,8 @@
 #' Windows are indexed from 1 (the first forecast origin), independently of
 #' the length of the first training window.
 #'
-#' @param model Names of one or more forecasting models.
+#' @param model Name of a single forecasting model. To give several models the
+#'   same pattern, call the helper once per model.
 #' @param first_window First window in which the model submits.
 #' @param last_window Last window in which the model submits.
 #' @param windows Windows the model misses during the course of the study (i.e.
@@ -40,6 +41,8 @@ NULL
 #' @rdname missingness_patterns
 #' @export
 miss_late_entry <- function(model, first_window) {
+  .check_string(model)
+
   tibble::tibble(
     model = model,
     pattern = "late_entry",
@@ -51,6 +54,8 @@ miss_late_entry <- function(model, first_window) {
 #' @rdname missingness_patterns
 #' @export
 miss_dropout <- function(model, last_window) {
+  .check_string(model)
+
   tibble::tibble(
     model = model,
     pattern = "dropout",
@@ -62,8 +67,10 @@ miss_dropout <- function(model, last_window) {
 #' @rdname missingness_patterns
 #' @export
 miss_gaps <- function(model, windows) {
+  .check_string(model)
+
   tibble::tibble(
-    model = rep(model, length(windows)),
+    model = model,
     pattern = "gaps",
     from = windows,
     to = windows

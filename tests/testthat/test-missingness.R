@@ -42,6 +42,12 @@ test_that("boundary settings miss nothing", {
   expect_equal(nrow(make_missingness(spec, tasks)), 0)
 })
 
+test_that("pattern helpers accept a single model only", {
+  expect_error(miss_late_entry(c("a", "b"), first_window = 2), "single string")
+  expect_error(miss_dropout(1, last_window = 2), "single string")
+  expect_error(miss_gaps(NA_character_, windows = 2), "single string")
+})
+
 test_that("make_missingness() rejects unknown models and windows", {
   expect_error(make_missingness(miss_gaps("z", windows = 1), tasks))
   expect_error(make_missingness(miss_gaps("a", windows = 11), tasks))
@@ -50,7 +56,8 @@ test_that("make_missingness() rejects unknown models and windows", {
 
 test_that("make_missingness() rejects windows without any submission", {
   spec <- dplyr::bind_rows(
-    miss_gaps(c("a", "b"), windows = 5),
+    miss_gaps("a", windows = 5),
+    miss_gaps("b", windows = 5),
     miss_dropout("c", last_window = 4)
   )
   expect_error(make_missingness(spec, tasks), "window 5")
